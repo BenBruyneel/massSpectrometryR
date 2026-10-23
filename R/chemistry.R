@@ -471,12 +471,13 @@ formulaToMass <- function(formula = NULL, removeNA = FALSE,
         return(NA)
       } else {
         # calculate via enviPat
-        data(isotopes, envir = environment(), package = "enviPat")
         if (!exact){
           avgElementMasses <- isotopes |>
-            dplyr::group_by(element) |>
-            dplyr::summarize(mass = stats::weighted.mean(mass, w = abundance, na.rm = TRUE)) |>
-            dplyr::arrange(mass) |>
+            dplyr::group_by(!!dplyr::sym("element")) |>
+            dplyr::summarize(mass = stats::weighted.mean(!!dplyr::sym("mass"),
+                                                         w = !!dplyr::sym("abundance"),
+                                                         na.rm = TRUE)) |>
+            dplyr::arrange(!!sym("mass")) |>
             dplyr::ungroup() |>
             as.data.frame()
           avgMasses <- avgElementMasses$mass
