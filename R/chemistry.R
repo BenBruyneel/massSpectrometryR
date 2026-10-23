@@ -449,8 +449,8 @@ validFormula <- function(formula, string = FALSE){
 #' formulaToMass(c(C = 50, H=102), enviPat = TRUE)
 #' formulaToMass(c(C = 50, H=102), enviPat = TRUE, exact = FALSE)
 formulaToMass <- function(formula = NULL, removeNA = FALSE,
-                          elementsInfo = elementsMonoisotopic(),
-                          enviPat = FALSE, exact = TRUE){
+                           elementsInfo = elementsMonoisotopic(),
+                           enviPat = FALSE, exact = TRUE){
   if (!is.null(formula)){
     if (sum(is.na(formula))>0){  # in case any of the elements is NA
       if (!removeNA){
@@ -473,14 +473,16 @@ formulaToMass <- function(formula = NULL, removeNA = FALSE,
         # calculate via enviPat
         data(isotopes, envir = environment(), package = "enviPat")
         if (!exact){
-          suppressMessages(
-            result <- enviPat::isopattern(isotopes = isotopes,
-                                          chemforms = formula |> formulaString(),
-                                          threshold = 0.00001,
-                                          plotit = FALSE,
-                                          verbose = FALSE)[[1]]
-          )
-          return(stats::weighted.mean(result[,1], result[,2]))
+          avgElementMasses <- isotopes |>
+            dplyr::group_by(element) |>
+            dplyr::summarize(mass = stats::weighted.mean(mass, w = abundance, na.rm = TRUE)) |>
+            dplyr::arrange(mass) |>
+            dplyr::ungroup() |>
+            as.data.frame()
+          avgMasses <- avgElementMasses$mass
+          names(avgMasses) <- avgElementMasses$element
+          result <- sum(avgMasses[names(formula)] * formula)
+          return(result)
         } else {
           result <- enviPat::check_chemform(isotopes = isotopes,
                                             chemforms = formula |> formulaString())$monoisotopic_mass

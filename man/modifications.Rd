@@ -60,135 +60,140 @@ aaModifications$add(name = "Deamidation",
 aaModifications
 }
 \section{Active bindings}{
-\if{html}{\out{<div class="r6-active-bindings">}}
-\describe{
-\item{\code{number}}{retrieve the number of modifications present in the object, read only}
+  \if{html}{\out{<div class="r6-active-bindings">}}
+  \describe{
+    \item{\code{number}}{retrieve the number of modifications present in the object, read only}
 
-\item{\code{fixed}}{retrieve a table of the fixed modifications in the modification table, read only}
+    \item{\code{fixed}}{retrieve a table of the fixed modifications in the modification table, read only}
 
-\item{\code{variable}}{retrieve a table of the variable modifications in the modification table, read only}
+    \item{\code{variable}}{retrieve a table of the variable modifications in the modification table, read only}
 
-\item{\code{table}}{to access the table of modifications directly}
-}
-\if{html}{\out{</div>}}
+    \item{\code{table}}{to access the table of modifications directly}
+  }
+  \if{html}{\out{</div>}}
 }
 \section{Methods}{
 \subsection{Public methods}{
-\itemize{
-\item \href{#method-modifications-new}{\code{modifications$new()}}
-\item \href{#method-modifications-print}{\code{modifications$print()}}
-\item \href{#method-modifications-add}{\code{modifications$add()}}
-\item \href{#method-modifications-addTable}{\code{modifications$addTable()}}
-\item \href{#method-modifications-clone}{\code{modifications$clone()}}
-}
+  \itemize{
+    \item \href{#method-modifications-initialize}{\code{modifications$new()}}
+    \item \href{#method-modifications-print}{\code{modifications$print()}}
+    \item \href{#method-modifications-add}{\code{modifications$add()}}
+    \item \href{#method-modifications-addTable}{\code{modifications$addTable()}}
+    \item \href{#method-modifications-clone}{\code{modifications$clone()}}
+  }
 }
 \if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-modifications-new"></a>}}
-\if{latex}{\out{\hypertarget{method-modifications-new}{}}}
-\subsection{Method \code{new()}}{
-Create a new modifications object
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{modifications$new(data = NA)}\if{html}{\out{</div>}}
-}
-
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{data}}{default = NA. If not NA, then should be a tibble with 6 columns: name, position,
+\if{html}{\out{<a id="method-modifications-initialize"></a>}}
+\if{latex}{\out{\hypertarget{method-modifications-initialize}{}}}
+\subsection{\code{modifications$new()}}{
+  Create a new modifications object
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{modifications$new(data = NA)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{data}}{default = NA. If not NA, then should be a tibble with 6 columns: name, position,
 fixed, gain, loss and category. This is checked, but the contents of each column are
 not checked.}
+    }
+    \if{html}{\out{</div>}}
+  }
 }
-\if{html}{\out{</div>}}
-}
-}
+
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-modifications-print"></a>}}
 \if{latex}{\out{\hypertarget{method-modifications-print}{}}}
-\subsection{Method \code{print()}}{
-For printing purposes: prints a table of the modifications
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{modifications$print(...)}\if{html}{\out{</div>}}
+\subsection{\code{modifications$print()}}{
+  For printing purposes: prints a table of the modifications
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{modifications$print(...)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{...}}{no arguments, the function takes care of printing}
+    }
+    \if{html}{\out{</div>}}
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{...}}{no arguments, the function takes care of printing}
-}
-\if{html}{\out{</div>}}
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-modifications-add"></a>}}
 \if{latex}{\out{\hypertarget{method-modifications-add}{}}}
-\subsection{Method \code{add()}}{
-Adds a single modification
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{modifications$add(name, position, fixed, gain, loss, category)}\if{html}{\out{</div>}}
-}
-
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{name}}{character vector}
-
-\item{\code{position}}{character vector, should be a valid amino acid residue}
-
-\item{\code{fixed}}{logical vector, specifies whether the modification is fixed (TRUE) or
+\subsection{\code{modifications$add()}}{
+  Adds a single modification
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{modifications$add(name, position, fixed, gain, loss, category)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{name}}{character vector}
+      \item{\code{position}}{character vector, should be a valid amino acid residue}
+      \item{\code{fixed}}{logical vector, specifies whether the modification is fixed (TRUE) or
 dynamic (FALSE)}
-
-\item{\code{gain}}{named numeric vector (formula) that specifies what (atoms) are gained
+      \item{\code{gain}}{named numeric vector (formula) that specifies what (atoms) are gained
 when a modification is applied to an amino acid}
-
-\item{\code{loss}}{named numeric vector (formula) that specifies what (atoms) are lost
+      \item{\code{loss}}{named numeric vector (formula) that specifies what (atoms) are lost
 when a modification is applied to an amino acid}
-
-\item{\code{category}}{character vector. Not rigidly defined: for user to be able to
+      \item{\code{category}}{character vector. Not rigidly defined: for user to be able to
 select/filter etc which type of modifications to use}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    nothing
+  }
 }
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-nothing
-}
-}
+
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-modifications-addTable"></a>}}
 \if{latex}{\out{\hypertarget{method-modifications-addTable}{}}}
-\subsection{Method \code{addTable()}}{
-Add (a set of) modifications via a tibble
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{modifications$addTable(data = NA)}\if{html}{\out{</div>}}
-}
-
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{data}}{default = NA. If not NA, then should be a tibble with 6 columns: name, position,
+\subsection{\code{modifications$addTable()}}{
+  Add (a set of) modifications via a tibble
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{modifications$addTable(data = NA)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{data}}{default = NA. If not NA, then should be a tibble with 6 columns: name, position,
 fixed, gain, loss and category. This is checked, but the contents of each column are
 not checked.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    nothing
+  }
 }
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-nothing
-}
-}
+
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-modifications-clone"></a>}}
 \if{latex}{\out{\hypertarget{method-modifications-clone}{}}}
-\subsection{Method \code{clone()}}{
-The objects of this class are cloneable with this method.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{modifications$clone(deep = FALSE)}\if{html}{\out{</div>}}
+\subsection{\code{modifications$clone()}}{
+  The objects of this class are cloneable with this method.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{modifications$clone(deep = FALSE)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{deep}}{Whether to make a deep clone.}
+    }
+    \if{html}{\out{</div>}}
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{deep}}{Whether to make a deep clone.}
-}
-\if{html}{\out{</div>}}
-}
-}
 }
