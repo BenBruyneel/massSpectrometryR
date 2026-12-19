@@ -685,6 +685,88 @@ mzHToMass <- function(mz, charge = 1, elementsInfo = elementsMonoisotopic(),
            enviPat = enviPat, exact = exact)
 }
 
+#' @title deconvoluteMzs
+#'
+#' @description calculates the neutral molecular mass of two ions who differ in
+#'  charge state. Usually used to estimate protein neutral mass from two
+#'  adjacent ions in a charge state envelope
+#'
+#' @param mz1 m/z of ion 1 (Da)
+#' @param mz2 m/z of ion 2 (Da)
+#' @param adductMass adduct mass. If NA then the protonation is assumed. Note
+#'  that if average m/z's are used, then the adduct mass should also be average
+#'  mass
+#' @param chargeStateDifference difference in charge state between the mz1 and
+#'  mz2 ions (default is 1)
+#' @param exact determines if the exact (TRUE, default) or the average (FALSE)
+#'  calculations are made. This is only used when adductMass is NA
+#' @param integerChargeStates only used if charge states are returned. This can
+#'  be used to estimate the accuracy of the masses, to see if the charge state
+#'  difference between the ions is correct or to try and estimate if the ions
+#'  belong to the same charge state envelope. This can be important when dealing
+#'  with overlapping charge state envelopes
+#' @param returnChargeStates if TRUE, then in stead of returning the protein
+#'  masses estimated from the two ions, their charge states are returned
+#'
+#' @returns a two element vector, either the estimated neutral masses or charge
+#'  states (for both m/z's)
+#' @export
+#'
+#' @examples
+#'
+#' insMature <- protein$new(sequence = c("GIVEQCCTSICSLYQLENYCN",
+#'                                       "FVNQHLCGSHLVEALYLVCGERGFFYTPKT"),
+#'                          disulfideBridges = 3,
+#'                          modificationsDefinitions = aminoAcidModifications())
+#' insMature$mass.average()
+#'
+# deconvoluteMzs(968.9372,
+#                1162.5232,
+#                exact = FALSE)
+# deconvoluteMzs(968.9372,
+#                1162.5232,
+#                exact = FALSE, returnChargeStates = TRUE)
+deconvoluteMzs <- function(mz1, mz2,
+                           adductMass = NA,
+                           chargeStateDifference = 1,
+                           exact = FALSE,
+                           integerChargeStates = TRUE,
+                           returnChargeStates = FALSE){
+  if (identical(adductMass, NA)){
+    adductMass <- (protonFormula() |> formulaToMass(enviPat = TRUE, exact = exact)) -
+      (electronFormula() |> formulaToMass(enviPat = TRUE, exact = exact))
+  }
+  # mz2 highest m/z, lower chargestate
+  # mz1 lowest m/z higher chargestate
+  if (mz1 > mz2) {
+    swappedmzs <- mz1
+    mz1 <- mz2
+    mz2 <- swappedmzs
+    swappedmzs <- TRUE
+  } else {
+    swappedmzs <- FALSE
+  }
+  # chargestate larger m/z
+  chargeMz2 <- (chargeStateDifference*(mz1 - adductMass))/(mz2-mz1)
+  # chargeMz2 <- (mz1 - (chargeStateDifference*adductMass)) / (mz2 - mz1)
+  if (returnChargeStates){
+    result <- (c(chargeMz2+chargeStateDifference, chargeMz2))
+    if (integerChargeStates){
+      result <- round(result)
+    }
+  } else {
+    chargeMz2 <- round(chargeMz2)
+    # neutral mass of mz1,  neutral mass of mz2
+    result <- c(((chargeMz2+chargeStateDifference) * mz1) -
+                  ((chargeMz2+chargeStateDifference)*adductMass),
+                (chargeMz2 * mz2) - (chargeMz2*adductMass))
+  }
+  if (swappedmzs){
+    result <- c(result[2], result[1])
+  }
+  return(result)
+}
+
 # ---- ppm mass deviation calculations ----
 
 #' @title calculate.ppm
@@ -902,6 +984,83 @@ stringToFormula <- function(string, removeCharacters = c("\\[", "\\]")){
   }
   return(lapply(string, stringToFormula))
 }
+
+#' @title Translates a character vector formula, eg 'C6H12O6' to a regular
+#'  formula c(C=6, H=12, O=6). If the character vector somehow doesn't produce
+#'  a valid formula. the function returns  or an empty formula
+#'
+#' @param string string character vector, format eg: 'C6H12O6'
+#' @param showError logical vector. Default is FALSE. Determines whether error
+#'  messages are shown
+#' @param returnEmptyNA  logical vector. If TRUE, then upon error, the function
+#'  will return NA. If FALSE, the function will return an empty formula. Default
+#'  is FALSE
+#'
+#' @returns formula or NA
+#' @export
+#'
+#' @examples
+#' stringToFormulaWErrorHandling("CH4")
+#' stringToFormulaWErrorHandling(1.4)
+#' stringToFormulaWErrorHandling(1.4, returnEmptyNA = TRUE)
+#' stringToFormulaWErrorHandling(1.4, showError = TRUE)
+#' # Type casting may deliver odd results
+#' stringToFormulaWErrorHandling(TRUE)
+stringToFormulaWErrorHandling <- function(string = "", showError = FALSE, returnEmptyNA = FALSE){
+  result <- emptyFormula()
+  tryCatch({
+    string <- stringr::str_trim(string, side = "both")
+    result <- stringToFormula(string = string)
+  },
+  error = function(e){
+    if (showError){
+      warning(paste0("error in stringToFormula: ", string))
+      warning(e)
+    }
+  })
+  if (returnEmptyNA){
+    if (identical(result, emptyFormula())){
+      result <- NA
+    }
+  }
+  return(result)
+}
+
+#' @title Translates regular formula format into a character vector, eg
+#'  C6H12O6. If the provided formula is NA, then function returns NA
+#'
+#' @param theFormula named numeric vector, example c(O = 2, C = 1)
+#' @param ... can be used to supply the formulaString function with additional
+#'  arguments
+#'
+#' @returns character vector or NA
+#' @export
+#'
+#' @examples
+#' formulaStringEmptyNA(c(C=6, H=12, O=6))
+#' formulaStringEmptyNA(NA)
+formulaStringEmptyNA <- function(theFormula = NA, ...){
+  if (identical(theFormula, NA)){
+    return(NA)
+  } else {
+    return(formulaString(theFormula, ...))
+  }
+}
+
+#' @title Removes markdown from a character vector
+#'
+#' @param string character vector with markdown
+#'
+#' @returns character vector
+#' @export
+#'
+#' @examples
+#' formulaString(c(C=1,H=4), useMarkdown = TRUE)
+#' stringRemoveMD(string = formulaString(c(C=1,H=4), useMarkdown = TRUE))
+stringRemoveMD <- function(string){
+  return(stringr::str_remove_all(string = string, pattern =c("<.?su.{1}>")))
+}
+
 
 #' @title translates an cdkFormula object to a 'regular' formula format
 #'
@@ -1164,6 +1323,7 @@ chemicals <- R6::R6Class("chemicals",
                       )
 )
 
+# ---- aminoAcidClass ----
 
 #' R6 Class representing a set of amino acids
 #'

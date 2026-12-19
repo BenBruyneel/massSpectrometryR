@@ -153,6 +153,79 @@ test_that("mzHToMass works",{
   )
 })
 
+test_that("deconvoluteMzs works", {
+  insMature <- protein$new(sequence = c("GIVEQCCTSICSLYQLENYCN",
+                                        "FVNQHLCGSHLVEALYLVCGERGFFYTPKT"),
+                           disulfideBridges = 3,
+                           modificationsDefinitions = aminoAcidModifications())
+  expect_equal(
+    deconvoluteMzs(mz1 = insMature$mzH(exact = FALSE, charge = 6),
+                   mz2 = insMature$mzH(exact = FALSE, charge = 5)) |>
+      format(digits = 10, nsmall = 8),
+    c("5807.57904449", "5807.57904449")
+  )
+  expect_equal(
+    deconvoluteMzs(mz1 = insMature$mzH(exact = FALSE, charge = 6),
+                   mz2 = insMature$mzH(exact = FALSE, charge = 5),
+                   returnChargeStates = TRUE, integerChargeStates = TRUE),
+    c(6,5)
+  )
+  expect_equal(
+    deconvoluteMzs(mz1 = insMature$mzH(exact = FALSE, charge = 5),
+                   mz2 = insMature$mzH(exact = FALSE, charge = 6)) |>
+      format(digits = 10, nsmall = 8),
+    c("5807.57904449", "5807.57904449")
+  )
+  expect_equal(
+    deconvoluteMzs(mz1 = insMature$mzH(exact = FALSE, charge = 5),
+                   mz2 = insMature$mzH(exact = FALSE, charge = 6),
+                   returnChargeStates = TRUE, integerChargeStates = TRUE),
+    c(5,6)
+  )
+  expect_equal(
+    deconvoluteMzs(mz1 = insMature$mzH(exact = TRUE, charge = 6),
+                   mz2 = insMature$mzH(exact = TRUE, charge = 5),
+                   exact = TRUE) |>
+      format(digits = 10, nsmall = 8),
+    c("5803.63764803", "5803.63764803")
+  )
+  expect_equal(
+    deconvoluteMzs(mz1 = insMature$mzH(exact = TRUE, charge = 6),
+                   mz2 = insMature$mzH(exact = TRUE, charge = 5),
+                   exact = TRUE, returnChargeStates = TRUE,
+                   integerChargeStates = TRUE),
+    c(6,5)
+  )
+  expect_equal(
+    deconvoluteMzs(mz1 = insMature$mzH(exact = TRUE, charge = 5),
+                   mz2 = insMature$mzH(exact = TRUE, charge = 6),
+                   exact = TRUE) |>
+      format(digits = 10, nsmall = 8),
+    c("5803.63764803", "5803.63764803")
+  )
+  expect_equal(
+    deconvoluteMzs(mz1 = insMature$mzH(exact = TRUE, charge = 5),
+                   mz2 = insMature$mzH(exact = TRUE, charge = 6),
+                   exact = TRUE, returnChargeStates = TRUE,
+                   integerChargeStates = TRUE),
+    c(5,6)
+  )
+  expect_equal(
+    deconvoluteMzs(mz1 = insMature$mzH(exact = TRUE, charge = 5),
+                   mz2 = insMature$mzH(exact = TRUE, charge = 7),
+                   exact = TRUE, chargeStateDifference = 2) |>
+      format(digits = 10, nsmall = 8),
+    c("5803.63764803", "5803.63764803")
+  )
+  expect_equal(
+    deconvoluteMzs(mz1 = insMature$mzH(exact = TRUE, charge = 5),
+                   mz2 = insMature$mzH(exact = TRUE, charge = 7),
+                   exact = TRUE, chargeStateDifference = 2,
+                   returnChargeStates = TRUE, integerChargeStates = TRUE),
+    c(5,7)
+  )
+})
+
 test_that("ppm mass deviation calculations work", {
   expect_equal(
     format(
@@ -260,6 +333,14 @@ test_that("aminoacidResidues works",{
   expect_equal(aminoAcidResidues()$getFormula("Glutamine"), c(C=5, H=8, N=2, O=2, S =0))
   expect_equal(aminoAcidResidues()$getFormula("Gln"), c(C=5, H=8, N=2, O=2, S =0))
   expect_equal(aminoAcidResidues()$getFormula("Q"), c(C=5, H=8, N=2, O=2, S =0))
+  expect_equal(aminoAcidResidues()$translatePeptide(
+    sequence = "SAMPLER", from1to3 = TRUE,
+    joinCharacter = "-"),
+    "Ser-Ala-Met-Pro-Leu-Glu-Arg")
+  expect_equal(aminoAcidResidues()$translatePeptide(
+    sequence = "Ser-Ala-Met-Pro-Leu-Glu-Arg", from1to3 = FALSE,
+    splitCharacter = "-"),
+    "SAMPLER")
 })
 
 test_that("pdToFormula works",{

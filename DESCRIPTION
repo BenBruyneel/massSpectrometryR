@@ -2,7 +2,7 @@ Package: massSpectrometryR
 Type: Package
 Imports: R6, stringr, magrittr, tibble, dplyr, rcdk, purrr, enviPat
 Title: massSpectrometryR
-Version: 0.6.7
+Version: 1.0.0
 Author: Ben Bruyneel <benbruyneel@gmail.com>
 Maintainer: Ben Bruyneel <benbruyneel@gmail.com>
 Description: Provides calculations, plotting etc for chemistry & mass spectrometry.
@@ -17,4 +17,4 @@ Suggests:
     testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
