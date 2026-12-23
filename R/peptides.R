@@ -162,7 +162,8 @@ peptide <- R6Class("peptide",
                            return(self$modifications[(self$modifications$position >= startSeq) &
                                                        self$modifications$position <= endSeq,])
                        }
-                       return(NA)
+                       return(data.frame(short = as.character(),
+                                         position = as.integer()))
                      },
                      #' @description
                      #' Generates a new peptide which is a part of the peptide.

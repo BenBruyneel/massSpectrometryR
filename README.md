@@ -12,10 +12,10 @@ pak::pkg_install("BenBruyneel/massSpectrometryR")
 
 <hr>
 
-Version 1.0.0 released!
+Version 1.0.1 released!
 
 Major overhaul of peptide, proteins, modification definitions & calculations.
 
 <hr>
 
-December, 19th 2026
+December, 23rd 2026
